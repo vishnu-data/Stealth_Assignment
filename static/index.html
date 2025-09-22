@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Nadu Industrial Performance Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .nav-pills {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        
+        .nav-pill {
+            padding: 12px 25px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-decoration: none;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-pill:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-pill.active {
+            background: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.3);
+        }
+        
+        .content-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .content-panel.active {
+            display: block;
+        }
+        
+        .panel-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f8f9fa;
+        }
+        
+        .panel-header h2 {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .panel-header p {
+            color: #6c757d;
+            font-size: 1.1em;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: relative;
+            height: 500px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .data-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .insight-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #2c3e50;
+        }
+        
+        .insight-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .insight-box p {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .highlight-row {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%) !important;
+            font-weight: 600;
+        }
+        
+        /* Chatbot Styles */
+        .chatbot-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        
+        .chatbot-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f8f9fa;
+        }
+        
+        .chatbot-header h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .chat-interface {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        .setup-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .setup-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .setup-section h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #34495e;
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .status-text {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 85%;
+        }
+        
+        .user-message {
+            background: #2c3e50;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .bot-message {
+            background: white;
+            border: 1px solid #e9ecef;
+            color: #333;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        
+        .send-btn {
+            padding: 12px 20px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .send-btn:hover {
+            background: #34495e;
+        }
+        
+        .send-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-pills {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-pill {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-interface {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tamil Nadu Industrial Performance Dashboard</h1>
+            <p>Comprehensive Analysis of Tamil Nadu's Industrial Leadership in India</p>
+        </div>
+
+        <div class="nav-pills">
+            <a href="#" class="nav-pill active" onclick="showPanel('annual')">📈 Annual Trends</a>
+            <a href="#" class="nav-pill" onclick="showPanel('industry')">🏭 Industry Groups</a>
+            <a href="#" class="nav-pill" onclick="showPanel('states')">🗺️ State Comparison</a>
+            <a href="#" class="nav-pill" onclick="showPanel('characteristics')">📊 State Metrics</a>
+            <a href="#" class="nav-pill" onclick="showPanel('nic')">🔍 NIC Analysis</a>
+            <a href="#" class="nav-pill" onclick="showPanel('rural')">🏘️ Rural vs Urban</a>
+            <a href="#" class="nav-pill" onclick="showPanel('organization')">🏢 Organization Types</a>
+        </div>
+
+        <!-- Annual Series Panel -->
+        <div id="annual" class="content-panel active">
+            <div class="panel-header">
+                <h2>Historical Industrial Growth (1981-2024)</h2>
+                <p>Four decades of industrial expansion and development</p>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">2,60,061</div>
+                    <div class="metric-label">Total Factories (2023-24)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">₹46.24 Lakh Cr</div>
+                    <div class="metric-label">Fixed Capital (2023-24)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">1.55 Cr</div>
+                    <div class="metric-label">Workers (2023-24)</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="annualChart"></canvas>
+            </div>
+
+            <div class="insight-box">
+                <h3>Insights of the Growth</h3>
+                <p>Factory count increased from 1.05 lakh (1981-82) to 2.60 lakh (2023-24) - a 147% growth over four decades.</p>
+                <p>Fixed Capital surged from ₹34.70 lakh crores to ₹46.24 lakh crores, showcasing massive industrial investment.</p>
+                <p>Employment grew from 61 lakh to 155 lakh workers, highlighting Tamil Nadu's job creation capabilities.</p>
+            </div>
+        </div>
+
+        <!-- Industry Groups Panel -->
+        <div id="industry" class="content-panel">
+            <div class="panel-header">
+                <h2>Major Industry Groups Performance (2023-24)</h2>
+                <p>Sector-wise analysis of Tamil Nadu's industrial landscape</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="industryChart"></canvas>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Industry</th>
+                        <th>Factories</th>
+                        <th>Workers</th>
+                        <th>Net Value Added (₹ Lakh)</th>
+                        <th>Contribution %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Basic Metals</td>
+                        <td>12,817</td>
+                        <td>12,42,968</td>
+                        <td>2,34,15,506</td>
+                        <td>11.1%</td>
+                    </tr>
+                    <tr>
+                        <td>Motor Vehicles</td>
+                        <td>6,618</td>
+                        <td>11,09,398</td>
+                        <td>1,89,70,269</td>
+                        <td>9.0%</td>
+                    </tr>
+                    <tr>
+                        <td>Chemicals</td>
+                        <td>14,387</td>
+                        <td>8,51,378</td>
+                        <td>1,84,50,212</td>
+                        <td>8.8%</td>
+                    </tr>
+                    <tr>
+                        <td>Pharmaceuticals</td>
+                        <td>5,756</td>
+                        <td>6,24,563</td>
+                        <td>1,60,77,146</td>
+                        <td>7.6%</td>
+                    </tr>
+                    <tr>
+                        <td>Food Products</td>
+                        <td>41,596</td>
+                        <td>16,81,312</td>
+                        <td>1,53,57,760</td>
+                        <td>7.3%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="insight-box">
+                <h3>Industrial Sector Analysis</h3>
+                <p>Basic Metals dominates with highest Net Value Added despite having fewer factories than Food Products.</p>
+                <p>Motor Vehicles and Chemicals form the backbone of Tamil Nadu's manufacturing excellence.</p>
+                <p>Food Products industry has the highest factory count (41,596) but moderate value per factory.</p>
+            </div>
+        </div>
+
+        <!-- States Comparison Panel -->
+        <div id="states" class="content-panel">
+            <div class="panel-header">
+                <h2>Tamil Nadu vs Major States (2023-24)</h2>
+                <p>Comparative industrial performance analysis</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">#1</div>
+                    <div class="metric-label">Rank by Factory Count</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">40,121</div>
+                    <div class="metric-label">Tamil Nadu Factories</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">24.76 Lakh</div>
+                    <div class="metric-label">Workers Employed</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">3rd</div>
+                    <div class="metric-label">Rank by Net Value Added</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="statesChart"></canvas>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>Factories</th>
+                        <th>Workers (Lakh)</th>
+                        <th>Net Value Added (₹ Lakh Cr)</th>
+                        <th>NVA per Factory (₹ Cr)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight-row">
+                        <td><strong>Tamil Nadu</strong></td>
+                        <td><strong>40,121</strong></td>
+                        <td><strong>24.76</strong></td>
+                        <td><strong>213.96</strong></td>
+                        <td><strong>5.33</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Maharashtra</td>
+                        <td>26,539</td>
+                        <td>18.50</td>
+                        <td>341.46</td>
+                        <td>12.87</td>
+                    </tr>
+                    <tr>
+                        <td>Gujarat</td>
+                        <td>33,311</td>
+                        <td>19.79</td>
+                        <td>290.99</td>
+                        <td>8.73</td>
+                    </tr>
+                    <tr>
+                        <td>Karnataka</td>
+                        <td>14,984</td>
+                        <td>9.69</td>
+                        <td>161.59</td>
+                        <td>10.78</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="insight-box">
+                <h3>Tamil Nadu's Competitive Position</h3>
+                <p><strong>Leadership in Numbers:</strong> Highest factory count (40,121) and employment (24.76 lakh workers) in India</p>
+                <p><strong>Value Creation:</strong> 3rd position in Net Value Added with ₹2.14 lakh crores</p>
+                <p><strong>Efficiency Opportunity:</strong> Lower NVA per factory (₹5.33 Cr) compared to Maharashtra (₹12.87 Cr) indicates scope for productivity enhancement</p>
+            </div>
+        </div>
+
+        <!-- State Characteristics Panel -->
+        <div id="characteristics" class="content-panel">
+            <div class="panel-header">
+                <h2>Tamil Nadu Industrial Characteristics (2023-24)</h2>
+                <p>Detailed financial and operational metrics</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="characteristicsChart"></canvas>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">₹3,74,272 Cr</div>
+                    <div class="metric-label">Fixed Capital Investment</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">₹1,90,733 Cr</div>
+                    <div class="metric-label">Working Capital</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">₹15,49,395 Cr</div>
+                    <div class="metric-label">Total Industrial Output</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">₹49,041 Cr</div>
+                    <div class="metric-label">Total Wages Paid</div>
+                </div>
+            </div>
+
+            <div class="insight-box">
+                <h3>Financial Performance Highlights</h3>
+                <p><strong>Capital Intensity:</strong> Fixed capital of ₹3.74 lakh crores ranks 4th nationally</p>
+                <p><strong>Employment Benefits:</strong> Highest absolute wages paid in India at ₹49,041 crores</p>
+                <p><strong>Productivity:</strong> Output per worker of ₹62.6 lakh demonstrates strong industrial efficiency</p>
+            </div>
+        </div>
+
+        <!-- NIC Analysis Panel -->
+        <div id="nic" class="content-panel">
+            <div class="panel-header">
+                <h2>3-Digit NIC Industry Analysis (2023-24)</h2>
+                <p>Granular industry classification and performance</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="nicChart"></canvas>
+            </div>
+
+            <div class="insight-box">
+                <h3>Industry-wise Performance</h3>
+                <p><strong>NIC 241 (Basic Metals):</strong> Largest contributor with ₹2.59 lakh crores fixed capital</p>
+                <p><strong>NIC 291 (Motor Vehicles):</strong> Strong manufacturing base driving automotive sector growth</p>
+                <p><strong>NIC 201-203 (Chemicals):</strong> Significant contributor to industrial diversification</p>
+                <p><strong>Growth Drivers:</strong> These three sectors account for over 25% of total industrial output</p>
+            </div>
+        </div>
+
+        <!-- Rural vs Urban Panel -->
+        <div id="rural" class="content-panel">
+            <div class="panel-header">
+                <h2>Rural vs Urban Industrial Distribution (2023-24)</h2>
+                <p>Geographic spread of industrial development</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="ruralChart"></canvas>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Factories</th>
+                        <th>Workers (Lakh)</th>
+                        <th>Fixed Capital (₹ Lakh Cr)</th>
+                        <th>NVA (₹ Lakh Cr)</th>
+                        <th>Capital per Factory (₹ Cr)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Rural</td>
+                        <td>1,12,826</td>
+                        <td>70.31</td>
+                        <td>2,802</td>
+                        <td>1,007</td>
+                        <td>2.48</td>
+                    </tr>
+                    <tr>
+                        <td>Urban</td>
+                        <td>1,47,235</td>
+                        <td>84.89</td>
+                        <td>1,822</td>
+                        <td>1,096</td>
+                        <td>1.24</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="insight-box">
+                <h3>Geographic Distribution Insights</h3>
+                <p><strong>Factory Distribution:</strong> 43.4% rural vs 56.6% urban locations</p>
+                <p><strong>Employment:</strong> Rural areas provide substantial employment (70.31 lakh workers)</p>
+                <p><strong>Capital Intensity:</strong> Rural factories are more capital-intensive (₹2.48 Cr vs ₹1.24 Cr per factory)</p>
+                <p><strong>Balanced Growth:</strong> Both rural and urban areas contribute equally to value addition</p>
+            </div>
+        </div>
+
+        <!-- Organization Types Panel -->
+        <div id="organization" class="content-panel">
+            <div class="panel-header">
+                <h2>Organization Types Analysis (2023-24)</h2>
+                <p>Industrial structure by ownership and organization</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="organizationChart"></canvas>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Organization Type</th>
+                        <th>Factories</th>
+                        <th>Workers (Lakh)</th>
+                        <th>NVA (₹ Lakh Cr)</th>
+                        <th>NVA per Factory (₹ Cr)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Individual Proprietorship</td>
+                        <td>63,571</td>
+                        <td>11.72</td>
+                        <td>481</td>
+                        <td>0.76</td>
+                    </tr>
+                    <tr>
+                        <td>Partnership</td>
+                        <td>68,152</td>
+                        <td>22.27</td>
+                        <td>1,348</td>
+                        <td>1.98</td>
+                    </tr>
+                    <tr>
+                        <td>Private Company</td>
+                        <td>78,335</td>
+                        <td>77.60</td>
+                        <td>9,307</td>
+                        <td>11.89</td>
+                    </tr>
+                    <tr>
+                        <td>Public Company</td>
+                        <td>12,182</td>
+                        <td>35.74</td>
+                        <td>8,216</td>
+                        <td>67.44</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="insight-box">
+                <h3>Ownership Structure Impact</h3>
+                <p><strong>Private Companies:</strong> Drive 44.3% of value addition with 30.1% of factories</p>
+                <p><strong>Public Companies:</strong> Highest efficiency with ₹67.44 Cr NVA per factory</p>
+                <p><strong>Scale Advantage:</strong> Corporate structures show significantly higher productivity</p>
+                <p><strong>Employment:</strong> Private and public companies together employ 113.34 lakh workers (73%)</p>
+            </div>
+        </div>
+
+        <!-- Chatbot Container -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <h2>Tamil Nadu Industrial Analysis Assistant</h2>
+                <p>Ask questions about the industrial data and get AI-powered insights</p>
+            </div>
+
+            <div class="chat-interface">
+                <div class="setup-panel">
+                    <div class="setup-section">
+                        <h4>🤖 Setup LLM Model</h4>
+                        <input type="text" id="modelInput" class="form-input" placeholder="Enter model name (e.g., microsoft/phi-1_5)" value="microsoft/phi-1_5">
+                        <button id="loadModelBtn" class="btn">Load Model</button>
+                        <div id="modelStatus" class="status-text">Model not loaded</div>
+                    </div>
+
+                    <div class="setup-section">
+                        <h4>📄 Upload Documents</h4>
+                        <input type="file" id="fileInput" class="form-input" multiple accept=".pdf,.txt,.csv,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
+                        <button id="uploadBtn" class="btn">Process Files</button>
+                        <div id="fileStatus" class="status-text">No files uploaded</div>
+                    </div>
+
+                    <div class="setup-section">
+                        <h4>🗄️ Vector Database</h4>
+                        <button id="vectorBtn" class="btn">Create Vector DB</button>
+                        <div id="vectorStatus" class="status-text">Vector DB not created</div>
+                    </div>
+
+                    <div class="setup-section">
+                        <h4>🔗 QA Chain</h4>
+                        <button id="qaBtn" class="btn">Setup QA Chain</button>
+                        <div id="qaStatus" class="status-text">QA chain not ready</div>
+                    </div>
+                </div>
+
+                <div class="chat-area">
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="message bot-message">
+                            <strong>Assistant:</strong> Welcome! I'm here to help you analyze Tamil Nadu's industrial data. Please complete the setup steps on the left, then ask me any questions about the industrial performance, trends, or specific metrics.
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" class="chat-input" placeholder="Ask about Tamil Nadu's industrial performance..." disabled>
+                        <button id="sendBtn" class="send-btn" disabled>Send</button>
+                        <button id="clearBtn" class="btn">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+        const BASE_URL = 'http://localhost:5000';
+
+        // RAG System Integration Class
+        class TamilNaduRAG {
+            constructor() {
+                this.modelLoaded = false;
+                this.filesProcessed = false;
+                this.vectorDbCreated = false;
+                this.qaChainReady = false;
+            }
+
+            async loadModel(modelName) {
+                try {
+                    document.getElementById('modelStatus').textContent = 'Loading model...';
+                    
+                    const response = await fetch(`${BASE_URL}/load_model`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ model_name: modelName })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.modelLoaded = true;
+                        document.getElementById('modelStatus').textContent = data.message;
+                        this.checkReadiness();
+                        return data.message;
+                    } else {
+                        throw new Error(data.message || 'Model loading failed');
+                    }
+                } catch (error) {
+                    document.getElementById('modelStatus').textContent = `Model loading failed: ${error.message}`;
+                    return `Error loading model: ${error.message}`;
+                }
+            }
+
+            async processFiles(files) {
+                try {
+                    if (files.length === 0) {
+                        throw new Error('Please select files first');
+                    }
+                    
+                    document.getElementById('fileStatus').textContent = 'Processing files...';
+                    
+                    const formData = new FormData();
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append('files', files[i]);
+                    }
+                    
+                    const response = await fetch(`${BASE_URL}/process_files`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.filesProcessed = true;
+                        document.getElementById('fileStatus').textContent = data.message;
+                        this.checkReadiness();
+                        return data.message;
+                    } else {
+                        throw new Error(data.message || 'File processing failed');
+                    }
+                } catch (error) {
+                    document.getElementById('fileStatus').textContent = `File processing failed: ${error.message}`;
+                    return `Error processing files: ${error.message}`;
+                }
+            }
+
+            async createVectorDB() {
+                try {
+                    if (!this.filesProcessed) {
+                        throw new Error('Files must be processed first');
+                    }
+                    
+                    document.getElementById('vectorStatus').textContent = 'Creating vector database...';
+                    
+                    const response = await fetch(`${BASE_URL}/create_vector_db`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.vectorDbCreated = true;
+                        document.getElementById('vectorStatus').textContent = data.message;
+                        this.checkReadiness();
+                        return data.message;
+                    } else {
+                        throw new Error(data.message || 'Vector DB creation failed');
+                    }
+                } catch (error) {
+                    document.getElementById('vectorStatus').textContent = `Vector DB creation failed: ${error.message}`;
+                    return `Error creating vector DB: ${error.message}`;
+                }
+            }
+
+            async setupQAChain() {
+                try {
+                    if (!this.modelLoaded || !this.vectorDbCreated) {
+                        throw new Error('Model and vector DB must be ready first');
+                    }
+                    
+                    document.getElementById('qaStatus').textContent = 'Setting up QA chain...';
+                    
+                    const response = await fetch(`${BASE_URL}/setup_qa_chain`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.qaChainReady = true;
+                        document.getElementById('qaStatus').textContent = data.message;
+                        this.checkReadiness();
+                        return data.message;
+                    } else {
+                        throw new Error(data.message || 'QA chain setup failed');
+                    }
+                } catch (error) {
+                    document.getElementById('qaStatus').textContent = `QA chain setup failed: ${error.message}`;
+                    return `Error setting up QA chain: ${error.message}`;
+                }
+            }
+
+            checkReadiness() {
+                const chatInput = document.getElementById('chatInput');
+                const sendBtn = document.getElementById('sendBtn');
+                
+                if (this.qaChainReady) {
+                    chatInput.disabled = false;
+                    sendBtn.disabled = false;
+                    chatInput.placeholder = "Ask me about Tamil Nadu's industrial data...";
+                }
+            }
+
+            async query(question) {
+                if (!this.qaChainReady) {
+                    return "Please complete the setup process first.";
+                }
+
+                try {
+                    const response = await fetch(`${BASE_URL}/query`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ question: question })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        return data.answer;
+                    } else {
+                        throw new Error(data.message || 'Query failed');
+                    }
+                } catch (error) {
+                    return `Error processing query: ${error.message}`;
+                }
+            }
+        }
+
+        // Initialize RAG system
+        const ragSystem = new TamilNaduRAG();
+
+        // Event listeners for chatbot
+        document.getElementById('loadModelBtn').addEventListener('click', async () => {
+            const modelName = document.getElementById('modelInput').value || 'microsoft/phi-1_5';
+            await ragSystem.loadModel(modelName);
+        });
+
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
+            const files = document.getElementById('fileInput').files;
+            await ragSystem.processFiles(files);
+        });
+
+        document.getElementById('vectorBtn').addEventListener('click', async () => {
+            await ragSystem.createVectorDB();
+        });
+
+        document.getElementById('qaBtn').addEventListener('click', async () => {
+            await ragSystem.setupQAChain();
+        });
+
+        document.getElementById('sendBtn').addEventListener('click', async () => {
+            const question = document.getElementById('chatInput').value.trim();
+            if (!question) return;
+
+            // Add user message
+            addMessage(question, 'user');
+            document.getElementById('chatInput').value = '';
+
+            // Show typing indicator
+            const typingDiv = addMessage('Thinking...', 'bot');
+            
+            // Get AI response from RAG system
+            const response = await ragSystem.query(question);
+            
+            // Replace typing indicator with actual response
+            typingDiv.innerHTML = `<strong>Assistant:</strong> ${response}`;
+        });
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('sendBtn').click();
+            }
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message bot-message">
+                    <strong>Assistant:</strong> Welcome! I'm here to help you analyze Tamil Nadu's industrial data. Please complete the setup steps on the left, then ask me any questions about the industrial performance, trends, or specific metrics.
+                </div>
+            `;
+        });
+
+        function addMessage(text, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            if (type === 'user') {
+                messageDiv.innerHTML = `<strong>You:</strong> ${text}`;
+            } else {
+                messageDiv.innerHTML = `<strong>Assistant:</strong> ${text}`;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        // Panel switching
+        function showPanel(panelId) {
+            // Hide all panels
+            document.querySelectorAll('.content-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Remove active class from all nav pills
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                pill.classList.remove('active');
+            });
+            
+            // Show selected panel
+            document.getElementById(panelId).classList.add('active');
+            
+            // Add active class to clicked nav pill
+            event.target.classList.add('active');
+            
+            // Load appropriate chart
+            loadChart(panelId);
+        }
+
+        function loadChart(panelId) {
+            switch(panelId) {
+                case 'annual':
+                    loadAnnualChart();
+                    break;
+                case 'industry':
+                    loadIndustryChart();
+                    break;
+                case 'states':
+                    loadStatesChart();
+                    break;
+                case 'characteristics':
+                    loadCharacteristicsChart();
+                    break;
+                case 'nic':
+                    loadNICChart();
+                    break;
+                case 'rural':
+                    loadRuralChart();
+                    break;
+                case 'organization':
+                    loadOrganizationChart();
+                    break;
+            }
+        }
+
+        function loadAnnualChart() {
+            if (charts.annual) return;
+            
+            const ctx = document.getElementById('annualChart').getContext('2d');
+            charts.annual = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1981-82', '1990-91', '2000-01', '2010-11', '2020-21', '2023-24'],
+                    datasets: [{
+                        label: 'Number of Factories (Thousands)',
+                        data: [105, 110, 131, 212, 250, 260],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3
+                    }, {
+                        label: 'Workers (Millions)',
+                        data: [6.1, 6.3, 6.1, 9.9, 12.6, 15.5],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Tamil Nadu Industrial Growth Timeline',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadIndustryChart() {
+            if (charts.industry) return;
+            
+            const ctx = document.getElementById('industryChart').getContext('2d');
+            charts.industry = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Basic Metals', 'Motor Vehicles', 'Chemicals', 'Pharmaceuticals', 'Food Products', 'Others'],
+                    datasets: [{
+                        data: [234, 190, 185, 161, 154, 1279],
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#3498db',
+                            '#2ecc71',
+                            '#f39c12',
+                            '#9b59b6',
+                            '#95a5a6'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Net Value Added by Industry (₹ Lakh Crores)',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadStatesChart() {
+            if (charts.states) return;
+            
+            const ctx = document.getElementById('statesChart').getContext('2d');
+            charts.states = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Tamil Nadu', 'Gujarat', 'Maharashtra', 'Karnataka', 'Uttar Pradesh'],
+                    datasets: [{
+                        label: 'Factories (Thousands)',
+                        data: [40.1, 33.3, 26.5, 15.0, 22.1],
+                        backgroundColor: '#e74c3c',
+                        borderColor: '#c0392b',
+                        borderWidth: 1
+                    }, {
+                        label: 'Workers (Lakhs)',
+                        data: [24.8, 19.8, 18.5, 9.7, 12.8],
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'State-wise Industrial Comparison',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadCharacteristicsChart() {
+            if (charts.characteristics) return;
+            
+            const ctx = document.getElementById('characteristicsChart').getContext('2d');
+            charts.characteristics = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Factories', 'Workers', 'Fixed Capital', 'Working Capital', 'Output', 'Value Added'],
+                    datasets: [{
+                        label: 'Tamil Nadu (Normalized to 100)',
+                        data: [100, 100, 75, 85, 82, 65],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        pointBackgroundColor: '#e74c3c',
+                        borderWidth: 2
+                    }, {
+                        label: 'Maharashtra (Normalized)',
+                        data: [66, 75, 100, 100, 100, 100],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        pointBackgroundColor: '#3498db',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Performance Comparison: Tamil Nadu vs Maharashtra',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadNICChart() {
+            if (charts.nic) return;
+            
+            const ctx = document.getElementById('nicChart').getContext('2d');
+            charts.nic = new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Basic Metals (241)', 'Motor Vehicles (291)', 'Chemicals (201-203)', 'Food Products (101-108)', 'Textiles (131)', 'Others'],
+                    datasets: [{
+                        data: [234, 190, 185, 154, 80, 400],
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#3498db',
+                            '#2ecc71',
+                            '#f39c12',
+                            '#9b59b6',
+                            '#95a5a6'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'NIC Industry Classification (NVA in ₹ Lakh Crores)',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadRuralChart() {
+            if (charts.rural) return;
+            
+            const ctx = document.getElementById('ruralChart').getContext('2d');
+            charts.rural = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Factories', 'Workers (Lakhs)', 'Fixed Capital (₹ 000 Cr)', 'NVA (₹ 000 Cr)'],
+                    datasets: [{
+                        label: 'Rural',
+                        data: [113, 70, 28, 10],
+                        backgroundColor: '#2ecc71',
+                        borderColor: '#27ae60',
+                        borderWidth: 1
+                    }, {
+                        label: 'Urban',
+                        data: [147, 85, 18, 11],
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Rural vs Urban Industrial Distribution',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadOrganizationChart() {
+            if (charts.organization) return;
+            
+            const ctx = document.getElementById('organizationChart').getContext('2d');
+            charts.organization = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Individual\nProprietorship', 'Partnership', 'Private\nCompany', 'Public\nCompany', 'Co-operative\nSociety'],
+                    datasets: [{
+                        label: 'Factories (Thousands)',
+                        data: [63.6, 68.2, 78.3, 12.2, 1.8],
+                        backgroundColor: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'],
+                        borderColor: ['#c0392b', '#2980b9', '#27ae60', '#d68910', '#8e44ad'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Industrial Distribution by Organization Type',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize with annual chart
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnnualChart();
+        });
+    </script>
+</body>
+</html>
